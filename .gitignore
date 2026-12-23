@@ -224,3 +224,7 @@ __marimo__/
 
 # Dataset 
 data/
+
+# Local experiment artifacts
+/runs/
+/hf_cache/

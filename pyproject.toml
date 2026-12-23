@@ -7,7 +7,7 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "ipykernel==6.29.5",
     "jupyterlab==4.4.0",
-    "modal>=1.0,<2",
+    "modal>=1.1,<2",
     "numpy==1.26.4",
     "pandas==2.2.3",
     "scikit-learn==1.6.1",
@@ -16,6 +16,18 @@ dependencies = [
 
 [project.optional-dependencies]
 kaggle = ["kaggle>=1.7,<3"]
+
+ml = [
+    "transformers==4.51.3",
+    "peft==0.15.2",
+    "accelerate==1.6.0",
+    "safetensors==0.5.3",
+    "sentencepiece==0.2.0",
+]
+gpu = [
+    "miniblackpearl-distillation[ml]",
+    "bitsandbytes==0.45.5; sys_platform == 'linux'",
+]
 
 [tool.uv]
 package = false
