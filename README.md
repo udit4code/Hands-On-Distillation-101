@@ -18,15 +18,18 @@ Complete P01 through P10 first. Each exercise has a toy input/output, function s
 
 ## 2. Get the dataset
 
-Accept the [Kaggle competition rules](https://www.kaggle.com/competitions/lmsys-chatbot-arena/data), download train.csv and put it next to the notebook. Alternatively, if you already have Kaggle CLI credentials:
+Accept the [Kaggle competition rules](https://www.kaggle.com/competitions/lmsys-chatbot-arena/data), save the training file as `data/train.csv` under the repo root. Start Jupyter from the repo root so the local kernel resolves `data/` correctly. Alternatively, if you already have Kaggle CLI credentials:
 
 ```bash
+mkdir -p data
 uv sync --locked --extra kaggle
-uv run --extra kaggle kaggle competitions download -c lmsys-chatbot-arena -p .
-unzip lmsys-chatbot-arena.zip train.csv
+uv run --extra kaggle kaggle competitions download -c lmsys-chatbot-arena -p data
+unzip data/lmsys-chatbot-arena.zip -d data
 ```
 
-Optional: obtain UT and 33k datasets from the winner's linked sources, normalize them to the identical Kaggle schema and save as ut.csv and extra.csv. They are not necessary for the smoke profile. Do not use any leaked test labels. In the notebook enable the optional warm-up / extra flags after uploading the files. The supplied warm-up uses the task's label format rather than reproducing all source preprocessing.
+Optional: obtain UT and 33k datasets from the winner's linked sources, normalize them to the identical Kaggle schema and save as `data/ut.csv` and `data/extra.csv`. They are not necessary for the smoke profile. Do not use any leaked test labels. In the notebook enable the optional warm-up / extra flags after uploading the files. The supplied warm-up uses the task's label format rather than reproducing all source preprocessing.
+
+`data/` is ignored by Git. The scaffold reads `data/train.csv` and, when enabled, `data/ut.csv` and `data/extra.csv`. The competition files `data/test.csv` and `data/sample_submission.csv` can stay there too; this lab evaluates a holdout from the training data and does not use those files.
 
 ## 3. Upload to a persistent Modal Volume
 
@@ -34,12 +37,18 @@ Optional: obtain UT and 33k datasets from the winner's linked sources, normalize
 uv run modal setup
 uv run modal volume create --version 2 miniblackpearl-work
 uv run modal volume put miniblackpearl-work miniblackpearl_distillation.ipynb /miniblackpearl_distillation.ipynb
-uv run modal volume put miniblackpearl-work train.csv /train.csv
+uv run modal volume put miniblackpearl-work data/train.csv /data/train.csv
 ```
 
 The volume creation is a one-time command. To continue a run already on the Volume, do not overwrite your edited notebook there. Download it first if needed. Only operate one notebook sandbox on this Volume at a time.
 
-Optional data: `uv run modal volume put miniblackpearl-work ut.csv /ut.csv` and similarly extra.csv.
+Optional data:
+```bash
+uv run modal volume put miniblackpearl-work data/ut.csv /data/ut.csv
+uv run modal volume put miniblackpearl-work data/extra.csv /data/extra.csv
+```
+
+The Volume is mounted at `/work`, so `/data/train.csv` on the Volume is read as `/work/data/train.csv` by the notebook. Existing Volumes with CSVs at their root need the files uploaded to these new `/data/` paths. Checkpoints and metrics still go under `/work/runs/`.
 
 ## 4. Run on Modal
 
